@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: media-downloader
+spec:
+  selector:
+    app: media-downloader
+  ports:
+    - port: 80
+      targetPort: 8000
+      protocol: TCP
+      name: http

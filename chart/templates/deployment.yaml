@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: media-downloader
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: media-downloader
+  template:
+    metadata:
+      labels:
+        app: media-downloader
+    spec:
+      containers:
+      - name: app
+        image: python:3.11-slim
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        - name: MINIO_ENDPOINT
+          value: {{ .Values.minio.endpoint | quote }}
+        - name: MINIO_BUCKET
+          value: {{ .Values.minio.bucket | quote }}
+        - name: MINIO_ACCESS_KEY
+          value: {{ .Values.minio.accessKey | quote }}
+        - name: MINIO_SECRET_KEY
+          value: {{ .Values.minio.secretKey | quote }}
+        - name: MINIO_SECURE
+          value: {{ .Values.minio.secure | quote }}
+        - name: MAX_SECONDS
+          value: {{ .Values.app.maxSeconds | quote }}
+        - name: TTL_SECONDS
+          value: {{ .Values.app.ttlSeconds | quote }}
+        command: ["/bin/sh","-lc"]
+        args:
+          - >-
+            apt-get update &&
+            apt-get install -y --no-install-recommends ffmpeg nodejs ca-certificates &&
+            rm -rf /var/lib/apt/lists/* &&
+            pip install --no-cache-dir -r /app/requirements.txt &&
+            uvicorn --app-dir /app main:app --host 0.0.0.0 --port 8000
+        volumeMounts:
+        - name: app
+          mountPath: /app
+      volumes:
+      - name: app
+        hostPath:
+          path: /home/github/medialoader/app
+          type: Directory

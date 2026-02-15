@@ -1,0 +1,10 @@
+host: medialoader.dnsbr.shop
+minio:
+  endpoint: minio.minio.svc.cluster.local:9000
+  bucket: medialoader
+  accessKey: minioadmin
+  secretKey: vWlARlmHqhOLcWG2RzRywba3
+  secure: false
+app:
+  maxSeconds: 300
+  ttlSeconds: 300
